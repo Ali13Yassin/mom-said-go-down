@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64252a1961cd469438f3b6cc7f95e297, type: 3}
+  m_Name: Dialogue_cousin
+  m_EditorClassIdentifier: Assembly-CSharp::MomGame.DialogueDefinition
+  id: cousin
+  lines:
+  - speaker: "\u062D\u0645\u0627\u062F\u0629 \u0627\u0628\u0646 \u062E\u0627\u0644\u062A\u0643"
+    text: "\u064A\u0627 \u0627\u0628\u0646\u064A \u0625\u0646\u062A \u0641\u064A\u0646 \u0645\u0646 \u0632\u0645\u0627\u0646\u061F! \u0648\u062D\u0634\u062A\u0646\u064A \u064A\u0627 \u062C\u062F\u0639!"
+    eventOnShow: 
+    expression: happy
+    choices: []
+  - speaker: "\u062D\u0645\u0627\u062F\u0629 \u0627\u0628\u0646 \u062E\u0627\u0644\u062A\u0643"
+    text: "\u062A\u0639\u0627\u0644\u0649 \u0646\u0642\u0639\u062F \u0639\u0644\u0649 \u0627\u0644\u0642\u0647\u0648\u0629 \u0634\u0648\u064A\u0629\u060C \u0627\u0644\u0645\u0627\u062A\u0634 \u0647\u064A\u0628\u062F\u0623!"
+    eventOnShow: 
+    expression: 
+    choices:
+    - text: "\u0645\u0634 \u0641\u0627\u0636\u064A \u064A\u0627 \u062D\u0645\u0627\u062F\u0629\u060C \u0645\u0627\u0645\u0627 \u0645\u0633\u062A\u0646\u064A\u0627\u0646\u064A!"
+      next: -1
+      eventId: cousin_refuse
+    - text: "\u062E\u0645\u0633 \u062F\u0642\u0627\u064A\u0642 \u0628\u0633..."
+      next: 2
+      eventId: cousin_waste
+  - speaker: "\u062D\u0645\u0627\u062F\u0629 \u0627\u0628\u0646 \u062E\u0627\u0644\u062A\u0643"
+    text: "\u0634\u0648\u0641\u062A \u0627\u0644\u062C\u0648\u0646 \u062F\u0647\u061F! ... \u0625\u064A\u0647 \u062F\u0647\u060C \u0625\u0646\u062A \u0631\u0627\u064A\u062D \u0641\u064A\u0646\u061F \u0637\u0628 \u0633\u0644\u0627\u0645!"
+    eventOnShow: cousin_done
+    expression: 
+    choices: []

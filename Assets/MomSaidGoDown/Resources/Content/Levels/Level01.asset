@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675815645ea708342beeb2cfe1df2146, type: 3}
+  m_Name: Level01
+  m_EditorClassIdentifier: Assembly-CSharp::MomGame.LevelConfig
+  index: 1
+  sceneName: Level01_Home
+  titleAr: "\u0627\u0644\u0646\u0632\u0648\u0644 \u0645\u0646 \u0627\u0644\u0628\u064A\u062A"
+  titleEn: Leaving Home
+  introAr: "\u0645\u0627\u0645\u0627 \u0628\u062A\u0646\u0627\u062F\u064A... \u0648\u0627\u0644\u0645\u0634\u0648\u0627\u0631 \u0644\u0633\u0647 \u0628\u064A\u0628\u062F\u0623."
+  timeLimit: 300
+  parTime: 120
+  objectives:
+  - id: talk_mom
+    text: "\u0643\u0644\u0651\u0645 \u0645\u0627\u0645\u0627 \u0641\u064A \u0627\u0644\u0645\u0637\u0628\u062E"
+    optional: 0
+    hidden: 0
+  - id: find_keys
+    text: "\u062F\u0648\u0651\u0631 \u0639\u0644\u0649 \u0645\u0641\u0627\u062A\u064A\u062D \u0627\u0644\u0634\u0642\u0629"
+    optional: 0
+    hidden: 1
+  - id: leave_apt
+    text: "\u0627\u0637\u0644\u0639 \u0645\u0646 \u0627\u0644\u0634\u0642\u0629"
+    optional: 0
+    hidden: 1
+  - id: call_elevator
+    text: "\u062C\u0631\u0651\u0628 \u0627\u0644\u0623\u0633\u0627\u0646\u0633\u064A\u0631"
+    optional: 0
+    hidden: 1
+  - id: pass_neighbor
+    text: "\u0639\u062F\u0651\u064A \u0645\u0646 \u0623\u0645 \u0633\u064A\u062F \u0639\u0644\u0649 \u0627\u0644\u0633\u0644\u0645"
+    optional: 0
+    hidden: 1
+  - id: go_down
+    text: "\u0627\u0646\u0632\u0644 \u0639\u0644\u0649 \u0627\u0644\u0633\u0644\u0645 \u0644\u0644\u062F\u0648\u0631 \u0627\u0644\u0623\u0631\u0636\u064A"
+    optional: 0
+    hidden: 1
+  - id: exit_building
+    text: "\u0627\u0637\u0644\u0639 \u0645\u0646 \u0628\u0627\u0628 \u0627\u0644\u0639\u0645\u0627\u0631\u0629"
+    optional: 0
+    hidden: 1
+  - id: opt_ball
+    text: "\u0631\u062C\u0651\u0639 \u0627\u0644\u0643\u0648\u0631\u0629 \u0644\u0643\u0631\u064A\u0645"
+    optional: 1
+    hidden: 0
+  - id: opt_listen
+    text: "\u0627\u0633\u0645\u0639 \u0623\u0645 \u0633\u064A\u062F \u0644\u0644\u0622\u062E\u0631"
+    optional: 1
+    hidden: 0
+  - id: opt_bawab
+    text: "\u0633\u0644\u0651\u0645 \u0639\u0644\u0649 \u0639\u0645 \u0639\u0628\u062F\u0647 \u0627\u0644\u0628\u0648\u0627\u0628"
+    optional: 1
+    hidden: 0
+  randomEvents: []
+  ambientTint: {r: 1, g: 1, b: 1, a: 1}

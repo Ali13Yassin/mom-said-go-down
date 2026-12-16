@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64252a1961cd469438f3b6cc7f95e297, type: 3}
+  m_Name: Dialogue_leave_missing
+  m_EditorClassIdentifier: Assembly-CSharp::MomGame.DialogueDefinition
+  id: leave_missing
+  lines:
+  - speaker: "\u0625\u0646\u062A"
+    text: "\u0644\u0633\u0647 \u0641\u064A \u062D\u0627\u062C\u0627\u062A \u0646\u0627\u0642\u0635\u0629 \u0641\u064A \u0642\u0627\u0626\u0645\u0629 \u0645\u0627\u0645\u0627..."
+    eventOnShow: 
+    expression: surprised
+    choices:
+    - text: "\u0623\u0631\u062C\u0639 \u0623\u0643\u0645\u0651\u0644 \u0627\u0644\u062D\u0627\u062C\u0627\u062A"
+      next: -1
+      eventId: leave_cancel
+    - text: "\u062E\u0644\u0627\u0635\u060C \u0643\u062F\u0647 \u0643\u0641\u0627\u064A\u0629"
+      next: -1
+      eventId: leave_confirm

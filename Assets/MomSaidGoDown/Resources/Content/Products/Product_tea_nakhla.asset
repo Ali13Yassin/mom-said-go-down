@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c9858bd649969348a8d48da65ee45fb, type: 3}
+  m_Name: Product_tea_nakhla
+  m_EditorClassIdentifier: Assembly-CSharp::MomGame.ProductDefinition
+  id: tea_nakhla
+  nameAr: "\u0634\u0627\u064A \u0627\u0644\u0646\u062E\u0644\u0629"
+  nameEn: Al-Nakhla tea
+  descriptionAr: "\u0639\u0644\u0628\u0629 \u0634\u0627\u064A \u062D\u0645\u0631\u0627 \u0628\u0631\u0636\u0647... \u0628\u0633 \u0628\u0627\u0628\u0627 \u0645\u0627\u0628\u064A\u062D\u0628\u0647\u0648\u0634."
+  price: 25
+  shape: 1
+  color: {r: 0.72156864, g: 0.2, b: 0.16470589, a: 1}
+  accent: {r: 0.23137255, g: 0.6039216, b: 0.2901961, a: 1}
+  size: {x: 0.18, y: 0.12, z: 0.08}

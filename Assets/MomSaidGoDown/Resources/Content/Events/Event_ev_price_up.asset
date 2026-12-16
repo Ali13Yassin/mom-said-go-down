@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3109eedfe5700b24c9787fac07de7216, type: 3}
+  m_Name: Event_ev_price_up
+  m_EditorClassIdentifier: Assembly-CSharp::MomGame.RandomEventDefinition
+  id: ev_price_up
+  type: 5
+  titleAr: "\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0632\u0627\u062F\u062A!"
+  descriptionAr: "\u0633\u0639\u0631 \u062D\u0627\u062C\u0629 \u0632\u0627\u062F 5 \u062C\u0646\u064A\u0647... \u0639\u0627\u062F\u064A \u064A\u0639\u0646\u064A."
+  weight: 1
+  oneShot: 1
+  param: 

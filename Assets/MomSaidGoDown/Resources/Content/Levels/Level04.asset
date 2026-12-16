@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675815645ea708342beeb2cfe1df2146, type: 3}
+  m_Name: Level04
+  m_EditorClassIdentifier: Assembly-CSharp::MomGame.LevelConfig
+  index: 4
+  sceneName: Level04_Errand
+  titleAr: "\u0645\u0634\u0648\u0627\u0631 \u0645\u0634 \u0647\u064A\u062E\u0644\u0635"
+  titleEn: The Endless Errand
+  introAr: "\u0643\u0644 \u0645\u0627 \u062A\u062E\u0644\u0635 \u062D\u0627\u062C\u0629\u060C \u0645\u0627\u0645\u0627 \u062A\u0641\u062A\u0643\u0631 \u062D\u0627\u062C\u0629."
+  timeLimit: 330
+  parTime: 210
+  objectives:
+  - id: deliver
+    text: "\u0648\u0635\u0651\u0644 \u0627\u0644\u0623\u0645\u0627\u0646\u0629 \u0644\u0637\u0646\u0637 \u0646\u0627\u062F\u064A\u0629"
+    optional: 0
+    hidden: 0
+  - id: buy_medicine
+    text: "\u0647\u0627\u062A \u062F\u0648\u0627 \u0628\u0627\u0628\u0627 \u0645\u0646 \u0627\u0644\u0635\u064A\u062F\u0644\u064A\u0629"
+    optional: 0
+    hidden: 1
+  - id: buy_veg
+    text: "\u0647\u0627\u062A \u0627\u0644\u062E\u0636\u0627\u0631 \u0645\u0646 \u0639\u0645 \u0635\u0627\u0628\u0631"
+    optional: 0
+    hidden: 1
+  - id: buy_card
+    text: "\u0647\u0627\u062A \u0643\u0627\u0631\u062A \u0627\u0644\u0634\u062D\u0646 \u0645\u0646 \u0627\u0644\u0643\u0634\u0643"
+    optional: 0
+    hidden: 1
+  - id: get_shirt
+    text: "\u0627\u0633\u062A\u0644\u0645 \u0642\u0645\u064A\u0635 \u0628\u0627\u0628\u0627 \u0645\u0646 \u0627\u0644\u0645\u0643\u0648\u062C\u064A"
+    optional: 0
+    hidden: 1
+  - id: return_home
+    text: "\u0627\u0631\u062C\u0639 \u0627\u0644\u0628\u064A\u062A \u0642\u0628\u0644 \u0627\u0644\u0648\u0642\u062A \u0645\u0627 \u064A\u062E\u0644\u0635"
+    optional: 0
+    hidden: 0
+  - id: opt_help
+    text: "\u0633\u0627\u0639\u062F \u0639\u0645 \u062D\u0633\u0646 \u0641\u064A \u0627\u0644\u0623\u0646\u0628\u0648\u0628\u0629"
+    optional: 1
+    hidden: 0
+  - id: opt_cousin
+    text: "\u0627\u0639\u062A\u0630\u0631 \u0644\u062D\u0645\u0627\u062F\u0629 \u0648\u0645\u062A\u0642\u0639\u062F\u0634 \u0639\u0644\u0649 \u0627\u0644\u0642\u0647\u0648\u0629"
+    optional: 1
+    hidden: 0
+  randomEvents:
+  - ev_power
+  - ev_dog
+  - ev_neighbor_help
+  - ev_card_out
+  - ev_list_change
+  - ev_cousin
+  ambientTint: {r: 1, g: 1, b: 1, a: 1}

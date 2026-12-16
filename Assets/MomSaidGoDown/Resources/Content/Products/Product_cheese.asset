@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c9858bd649969348a8d48da65ee45fb, type: 3}
+  m_Name: Product_cheese
+  m_EditorClassIdentifier: Assembly-CSharp::MomGame.ProductDefinition
+  id: cheese
+  nameAr: "\u062C\u0628\u0646\u0629 \u0628\u064A\u0636\u0627"
+  nameEn: White cheese
+  descriptionAr: "\u0639\u0644\u0628\u0629 \u062C\u0628\u0646\u0629 \u0628\u064A\u0636\u0627."
+  price: 40
+  shape: 1
+  color: {r: 0.98039216, g: 0.98039216, b: 0.9607843, a: 1}
+  accent: {r: 0.2901961, g: 0.6392157, b: 0.8745098, a: 1}
+  size: {x: 0.16, y: 0.08, z: 0.12}
