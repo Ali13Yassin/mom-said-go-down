@@ -36,7 +36,8 @@ namespace MomGame
         public static void Launch(Transform antarTransform, Action onWin = null)
         {
             if (CinematicQTE.Instance == null || CinematicQTE.Instance.Active) return;
-            CinematicQTE.Instance.RunSequence(qte => DeadeyeStandoffRoutine(qte, antarTransform, onWin));
+            AudioManager.PushMusic("music_western");
+            CinematicQTE.Instance.RunSequence(qte => DeadeyeStandoffRoutine(qte, antarTransform, onWin), onComplete: () => AudioManager.PopMusic());
         }
 
         static IEnumerator DeadeyeStandoffRoutine(CinematicQTE qte, Transform antarTransform, Action onWin)

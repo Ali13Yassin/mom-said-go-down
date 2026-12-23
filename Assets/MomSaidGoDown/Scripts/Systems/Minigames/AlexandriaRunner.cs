@@ -60,6 +60,7 @@ namespace MomGame
             UIManager.ComicPop("ترام إسكندرية السريع!", Pal.H("#00ACC1"));
             UIManager.MamaToast("اجمع الكبدة وارجع قبل ما التلاجة تقفل!", null);
             UIManager.Toast($"التحكم: حارات {GameInput.Glyph("move")}  |  نُط {GameInput.Glyph("jump")}  |  سرعة {GameInput.Glyph("run")}", UIKit.Gold, 4.5f);
+            AudioManager.PushMusic("music_alexandria");
             AudioManager.Play("whoosh", 0.9f);
 
             while (_elapsed < duration)
@@ -149,6 +150,7 @@ namespace MomGame
             }
 
             // Cleanup spawned props
+            AudioManager.PopMusic();
             ClearProps();
 
             // Return straight through the Freska umbrella back into Cairo!

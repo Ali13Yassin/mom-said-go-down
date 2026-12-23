@@ -85,8 +85,10 @@ namespace MomGame
         public static void Launch(Action onWin = null)
         {
             if (ModeSwitchManager.Instance == null || ModeSwitchManager.Instance.Active) return;
+            AudioManager.PushMusic("music_fight");
             ModeSwitchManager.Instance.Run2D("راوند ١ — فاييييت!!", ModeSwitchStyle.RoundFight,
-                root => FightRoutine(root, onWin));
+                root => FightRoutine(root, onWin),
+                onComplete: () => AudioManager.PopMusic());
         }
 
         static IEnumerator FightRoutine(RectTransform parent, Action onWin)

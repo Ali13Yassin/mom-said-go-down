@@ -225,8 +225,8 @@ namespace MomGame
             var grid = UIKit.Rect(body, "DebugQuestGrid");
             UIKit.Place(grid, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -48), new Vector2(1040, 560));
             var gl = grid.gameObject.AddComponent<GridLayoutGroup>();
-            gl.cellSize = new Vector2(334, 66);
-            gl.spacing = new Vector2(16, 12);
+            gl.cellSize = new Vector2(334, 58);
+            gl.spacing = new Vector2(16, 10);
             gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             gl.constraintCount = 3;
             gl.childAlignment = TextAnchor.UpperCenter;
@@ -320,13 +320,37 @@ namespace MomGame
                 },
                 "DbgBakery");
 
-            Add("Q7: عصابة عنتر (قطط الشارع)", Pal.H("#EF6C00"),
+            Add("Q7: عصابة عنتر (Deadeye)", Pal.H("#EF6C00"),
                 () =>
                 {
                     var sd = FindFirstObjectByType<SandboxDirector>();
                     if (sd != null) sd.DebugStartCatCartel();
                 },
                 "DbgCatCartel");
+
+            Add("Q2: دريفت التوك توك والمراية", Pal.H("#E91E63"),
+                () =>
+                {
+                    var sd = FindFirstObjectByType<SandboxDirector>();
+                    if (sd != null) sd.DebugStartTokTokDrift();
+                },
+                "DbgTokTok");
+
+            Add("Q9: إعصار المكوجي والميكروباص", Pal.H("#00695C"),
+                () =>
+                {
+                    var sd = FindFirstObjectByType<SandboxDirector>();
+                    if (sd != null) sd.DebugStartMakwagiIron();
+                },
+                "DbgMakwagi");
+
+            Add("Q10: شوطة الكشري السريعة", Pal.H("#E65100"),
+                () =>
+                {
+                    var sd = FindFirstObjectByType<SandboxDirector>();
+                    if (sd != null) sd.DebugStartKosharySymphony();
+                },
+                "DbgKoshary");
 
             var back = UIKit.Btn(body, "رجوع", UIKit.Teal, Color.white, 30, CloseDebugQuests, "DebugBack");
             UIKit.Place((RectTransform)back.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(300, 68));

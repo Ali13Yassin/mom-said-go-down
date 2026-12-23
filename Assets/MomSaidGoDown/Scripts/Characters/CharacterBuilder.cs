@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace MomGame
 {
-    public enum Outfit { Casual, Galabeya, Dress, Kid, Apron, Coat }
-    public enum HairStyle { Short, Curly, Hijab, Bald, Cap, Long, Taqiyah }
+    public enum Outfit { Casual, Galabeya, Dress, Kid, Apron, Coat, HeroJacket }
+    public enum HairStyle { Short, Curly, Hijab, Bald, Cap, Long, Taqiyah, HeroSpiky }
 
     [System.Serializable]
     public class CharacterStyle
@@ -66,12 +66,24 @@ namespace MomGame
             rig.hips = hips;
 
             bool longRobe = st.outfit == Outfit.Galabeya || st.outfit == Outfit.Dress;
+            bool isHero = st.outfit == Outfit.HeroJacket;
             Transform Leg(string n, float x)
             {
                 var pv = WorldKit.Group(hips, n); pv.localPosition = new Vector3(x, 0, 0);
                 WorldKit.Capsule(pv, "Thigh", new Vector3(0, -0.4f, 0), new Vector3(0.19f, 0.42f, 0.19f), st.outfit == Outfit.Kid ? skin : pants);
                 if (st.outfit == Outfit.Kid) WorldKit.Capsule(pv, "Shorts", new Vector3(0, -0.15f, 0), new Vector3(0.21f, 0.18f, 0.21f), pants);
-                WorldKit.Box(pv, "Shoe", new Vector3(0, -0.84f, 0.06f), new Vector3(0.18f, 0.1f, 0.3f), shoes, false);
+                if (isHero)
+                {
+                    // Folded lighter-blue jeans cuff + red sneakers with crisp white toes & soles!
+                    WorldKit.Cyl(pv, "JeanCuff", new Vector3(0, -0.74f, 0), 0.21f, 0.08f, M(Pal.H("#5C7FA8"), 0.15f));
+                    WorldKit.Box(pv, "ShoeSole", new Vector3(0, -0.87f, 0.06f), new Vector3(0.19f, 0.045f, 0.32f), M(Color.white, 0.3f), false);
+                    WorldKit.Box(pv, "Shoe", new Vector3(0, -0.82f, 0.04f), new Vector3(0.18f, 0.085f, 0.24f), shoes, false);
+                    WorldKit.Box(pv, "ShoeToe", new Vector3(0, -0.82f, 0.17f), new Vector3(0.17f, 0.07f, 0.09f), M(Color.white, 0.35f), false);
+                }
+                else
+                {
+                    WorldKit.Box(pv, "Shoe", new Vector3(0, -0.84f, 0.06f), new Vector3(0.18f, 0.1f, 0.3f), shoes, false);
+                }
                 return pv;
             }
             rig.legL = Leg("LegL", -0.12f);
@@ -81,6 +93,19 @@ namespace MomGame
             rig.torso = torso;
             float bw = 0.52f * st.belly;
             WorldKit.Capsule(torso, "Body", new Vector3(0, 0.32f, 0), new Vector3(bw, 0.36f, 0.36f * Mathf.Lerp(1f, st.belly, 0.7f)), shirt);
+            if (isHero)
+            {
+                // Open red bomber jacket revealing blue plaid flannel lapels + white tee + gold scarab pendant!
+                var whiteTee = M(Pal.H("#F4F4EE"), 0.15f);
+                var plaidBlue = M(Pal.H("#1C3B6E"), 0.15f);
+                var goldCharm = MaterialLibrary.Emissive(UIKit.Gold, 1.3f);
+                WorldKit.Box(torso, "WhiteTee", new Vector3(0, 0.32f, 0.16f), new Vector3(0.20f, 0.52f, 0.06f), whiteTee, false);
+                WorldKit.Box(torso, "PlaidL", new Vector3(-0.12f, 0.32f, 0.165f), new Vector3(0.075f, 0.53f, 0.065f), plaidBlue, false);
+                WorldKit.Box(torso, "PlaidR", new Vector3(0.12f, 0.32f, 0.165f), new Vector3(0.075f, 0.53f, 0.065f), plaidBlue, false);
+                WorldKit.Box(torso, "JacketHem", new Vector3(0, 0.04f, 0), new Vector3(bw * 1.02f, 0.06f, 0.37f), M(Pal.H("#263238"), 0.2f), false);
+                WorldKit.Box(torso, "PendantCord", new Vector3(0, 0.52f, 0.195f), new Vector3(0.025f, 0.14f, 0.015f), M(Pal.H("#2A1B12")), false);
+                WorldKit.Sphere(torso, "ScarabPendant", new Vector3(0, 0.43f, 0.20f), new Vector3(0.085f, 0.105f, 0.035f), goldCharm);
+            }
             if (longRobe)
             {
                 var robe = st.outfit == Outfit.Dress ? shirt : M(st.shirt, 0.1f);
@@ -98,6 +123,11 @@ namespace MomGame
             {
                 var pv = WorldKit.Group(torso, n); pv.localPosition = new Vector3(x * (bw / 0.52f), 0.58f, 0);
                 WorldKit.Capsule(pv, "Arm", new Vector3(0, -0.27f, 0), new Vector3(0.14f, 0.3f, 0.14f), shirt);
+                if (isHero)
+                {
+                    // Blue fingerless fighting gloves wrapping the wrists/knuckles!
+                    WorldKit.Cyl(pv, "Glove", new Vector3(0, -0.53f, 0), 0.155f, 0.11f, M(Pal.H("#2962A8"), 0.25f));
+                }
                 var hand = WorldKit.Sphere(pv, "Hand", new Vector3(0, -0.6f, 0), Vector3.one * 0.15f, skin);
                 if (n == "ArmR") rig.handR = hand.transform; else rig.handL = hand.transform;
                 return pv;
@@ -190,14 +220,28 @@ namespace MomGame
                     WorldKit.Sphere(head, "SideHairL", new Vector3(-R * 0.9f, R * 1.05f, -0.05f), new Vector3(0.1f, 0.18f, 0.3f), hairM);
                     WorldKit.Sphere(head, "SideHairR", new Vector3(R * 0.9f, R * 1.05f, -0.05f), new Vector3(0.1f, 0.18f, 0.3f), hairM);
                     break;
+                case HairStyle.HeroSpiky:
+                    // Messy anime curly/spiky dark-brown hair matching player.png!
+                    WorldKit.Sphere(head, "HairBase", new Vector3(0, R * 1.32f, -0.05f), new Vector3(R * 2.18f, R * 1.55f, R * 2.08f), hairM);
+                    Vector3[] tufts =
+                    {
+                        new(-0.24f, R * 1.82f, 0.14f), new(0f, R * 1.98f, 0.10f), new(0.24f, R * 1.84f, 0.12f),
+                        new(-0.32f, R * 1.48f, 0.04f), new(0.32f, R * 1.48f, 0.04f),
+                        new(-0.22f, R * 1.70f, -0.22f), new(0.22f, R * 1.70f, -0.22f), new(0f, R * 1.55f, -0.32f),
+                        new(-0.12f, R * 1.74f, 0.24f), new(0.13f, R * 1.72f, 0.23f)
+                    };
+                    for (int i = 0; i < tufts.Length; i++)
+                        WorldKit.Sphere(head, "Tuft_" + i, tufts[i], new Vector3(0.20f, 0.18f, 0.22f), hairM);
+                    break;
             }
         }
 
         // ------------------------------------------------------------ named characters
         public static CharacterStyle PlayerStyle() => new CharacterStyle
         {
-            skin = Pal.H("#D7A06F"), shirt = Pal.H("#E8B04A"), pants = Pal.H("#2E4A7A"), hair = Pal.H("#1E140E"),
-            shoes = Pal.H("#F5F5F5"), hairStyle = HairStyle.Curly, scale = 1f, belly = 0.92f, headScale = 1.08f
+            skin = Pal.H("#C68642"), shirt = Pal.H("#C62828"), pants = Pal.H("#2B4C7E"), hair = Pal.H("#2B1810"),
+            shoes = Pal.H("#C62828"), outfit = Outfit.HeroJacket, hairStyle = HairStyle.HeroSpiky,
+            scale = 1f, belly = 0.90f, headScale = 1.12f
         };
 
         public static CharacterStyle MomStyle() => new CharacterStyle

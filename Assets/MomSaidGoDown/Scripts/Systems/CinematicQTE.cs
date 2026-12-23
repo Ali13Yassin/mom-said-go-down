@@ -317,6 +317,61 @@ namespace MomGame
             onResult?.Invoke(won);
         }
 
+        // ------------------------------------------------------------- 5. Zero-Text World-Anchored Timing Ring (tracks a 3D object!)
+        public IEnumerator WorldRingPrompt(Transform trackTarget, Vector3 worldOffset, string actionKey, float duration, Action<QteGrade> onResult, float slowMoScale = 0.22f)
+        {
+            UIKit.Clear(_stage);
+            Time.timeScale = slowMoScale;
+            var cam = Camera.main;
+
+            var holder = UIKit.Rect(_stage, "WorldRing");
+            UIKit.Place(holder, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(280, 280));
+
+            var outer = UIKit.Bordered(holder, "OuterRing", new Color(0, 0, 0, 0), UIKit.Gold, 9f);
+            outer.sprite = UIKit.Circle; outer.type = Image.Type.Simple;
+            var of = outer.transform.Find("Fill"); if (of != null) of.gameObject.SetActive(false);
+            UIKit.Place(outer.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260, 260));
+
+            var inner = UIKit.Bordered(holder, "InnerRing", new Color(0.08f, 0.12f, 0.18f, 0.88f), UIKit.Cream, 6f);
+            inner.sprite = UIKit.Circle; inner.type = Image.Type.Simple;
+            var inf = inner.transform.Find("Fill")?.GetComponent<Image>();
+            if (inf != null) { inf.sprite = UIKit.Circle; inf.type = Image.Type.Simple; }
+            UIKit.Place(inner.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(124, 124));
+
+            var glyph = UIKit.Label(inner.transform, GameInput.Glyph(actionKey), 40, UIKit.Gold, TextAnchor.MiddleCenter, true, true);
+            UIKit.Stretch((RectTransform)glyph.transform);
+
+            QteGrade grade = QteGrade.Miss;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                float dt = Time.unscaledDeltaTime;
+                elapsed += dt;
+                if (cam != null && trackTarget != null)
+                {
+                    Vector3 sp = cam.WorldToScreenPoint(trackTarget.position + worldOffset);
+                    if (sp.z > 0.1f && RectTransformUtility.ScreenPointToLocalPointInRectangle(_stage, new Vector2(sp.x, sp.y), null, out var lp))
+                        holder.anchoredPosition = new Vector2(Mathf.Clamp(lp.x, -760f, 760f), Mathf.Clamp(lp.y, -380f, 380f));
+                }
+                float k = Mathf.Clamp01(elapsed / duration);
+                float sz = Mathf.Lerp(260f, 110f, k);
+                outer.rectTransform.sizeDelta = new Vector2(sz, sz);
+                bool perf = k >= 0.48f && k <= 0.92f;
+                outer.color = perf ? UIKit.Green : UIKit.Gold;
+
+                if (elapsed > 0.06f && ActionPressed(actionKey))
+                {
+                    grade = perf ? QteGrade.Perfect : (k >= 0.25f ? QteGrade.Good : QteGrade.Miss);
+                    break;
+                }
+                yield return null;
+            }
+
+            yield return ShowFeedbackFlash(holder, grade);
+            Time.timeScale = 1f;
+            onResult?.Invoke(grade);
+        }
+
         static bool ActionPressed(string actionKey)
         {
             switch (actionKey)

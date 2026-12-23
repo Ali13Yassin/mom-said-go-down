@@ -14,7 +14,7 @@ namespace MomGame
     /// </summary>
     public class SandboxDirector : LevelDirector
     {
-        public NPCController mom, bawab, ahwaNpc, koshkNpc, kosharyNpc, grocerNpc, bakerNpc;
+        public NPCController mom, bawab, ahwaNpc, koshkNpc, kosharyNpc, grocerNpc, bakerNpc, makwagiNpc;
         public MidoChaser mido;
         public Transform doorHinge;
         public Transform bakeryTarget, groceryTarget, homeTarget;
@@ -45,7 +45,9 @@ namespace MomGame
             if (moversRoadblock != null)
                 moversRoadblock.SetActive(Random.value < 0.5f);
 
-            // 4. Attach Ambient Street Barks & spawn 4 Randomized Active Street Interrupters!
+            // 4. Attach Ambient Street Barks, Spatial 3D Ahwa Radio & spawn Randomized Active Street Interrupters!
+            AudioManager.Music(""); // Ambient-first soundscape: let real Cairo ambience + 3D Ahwa radio carry the vibe!
+            AudioManager.SpawnSpatialAmbience("amb_ahwa", new Vector3(20f, 1.8f, -17.2f), 22f, 0.36f);
             if (GetComponent<AmbientStreetBarks>() == null) gameObject.AddComponent<AmbientStreetBarks>();
             SetupRandomizedStreetInterrupters();
 
@@ -72,11 +74,13 @@ namespace MomGame
             if (kosharyNpc == null) kosharyNpc = allNpcs.FirstOrDefault(n => n.name.Contains("المعلم سيد"));
             if (grocerNpc == null) grocerNpc = allNpcs.FirstOrDefault(n => n.name.Contains("Cashier") || n.name.Contains("الحاج مرزوق"));
             if (bakerNpc == null) bakerNpc = allNpcs.FirstOrDefault(n => n.name.Contains("Baker") || n.name.Contains("الأسطى رجب"));
+            if (makwagiNpc == null) makwagiNpc = allNpcs.FirstOrDefault(n => n.name.Contains("فوزي") || n.name.Contains("Makwagi"));
             var houdaCtrl = houdaNpc != null ? houdaNpc.GetComponent<NPCController>() : null;
 
-            // Spawn cute stylized 3D Boss Cat «عنتر» near the East Shortcut Alley entrance!
+            // Spawn cute stylized 3D Boss Cat «عنتر» & Captain Sika (Tok-Tok Drift!)
             var antarNpc = SpawnAntarBossCat();
             _antarCat = antarNpc.transform;
+            var sikaNpc = SpawnCaptainSika();
 
             var pool = new List<(string id, NPCController npc, string shout, QuestOffer offer)>();
 
@@ -139,10 +143,36 @@ namespace MomGame
                     npcNameAr = "المعلم سيد كشري",
                     npcStatLineAr = "المهنة: أسرع معلقة في مصر  •  السلاح: شطة مولّعة",
                     titleAr = "شوطة الكشري السريعة!",
-                    pitchLineAr = "الزباين هتموتني! ساعدني ثانية واديك فكة وعلبة شطة تطيّرك في الشارع!",
-                    rewardPreviewAr = "فكّ الـ 200 + سرعة شطة 30 ثانية + 30 جنيه + 800 نقطة",
+                    pitchLineAr = "الزباين هتموتني! ظبّط الدقة والشطة على السير وخد فكة وسرعة شطة!",
+                    rewardPreviewAr = "فكّ الـ 200 + سرعة شطة 30 ثانية + 35 جنيه + 1200 نقطة",
                     accent = Pal.H("#E65100"),
-                    onAccept = () => CompleteKosharyFavor()
+                    onAccept = () => DebugStartKosharySymphony()
+                }));
+
+            if (sikaNpc != null)
+                pool.Add(("toktok_drift", sikaNpc, "اركب يا نجم! امسك المراية دي بعمرك!", new QuestOffer
+                {
+                    id = "toktok_drift",
+                    npcNameAr = "الكابتن سيكا",
+                    npcStatLineAr = "العمر: 14 سنة  •  التوك توك: ليد أزرق وسماعات فرح",
+                    titleAr = "دريفت التوك توك والمراية!",
+                    pitchLineAr = "المنافس كسر عليّا! اعكس ليزر الفرح بالمراية وخد ×3 فوضى و45 جنيه!",
+                    rewardPreviewAr = "×3 مضاعف فوضى + 45 جنيه كاش + 1800 نقطة",
+                    accent = Pal.H("#FF1744"),
+                    onAccept = () => DebugStartTokTokDrift()
+                }));
+
+            if (makwagiNpc != null)
+                pool.Add(("makwagi_iron", makwagiNpc, "الحق قميص أبوك قبل ما المكوة تنفجر!", new QuestOffer
+                {
+                    id = "makwagi_iron",
+                    npcNameAr = "الأسطى فوزي المكوجي",
+                    npcStatLineAr = "السلاح: مكوة رجل حديد  •  الحرارة: 900 درجة",
+                    titleAr = "إعصار المكوجي!",
+                    pitchLineAr = "اكوي قميص أبوك بسرعة قبل ما يطير في الشارع تحت الميكروباص!",
+                    rewardPreviewAr = "قميص بابا ببلاش + 2500 نقطة بونص سري!",
+                    accent = Pal.H("#00695C"),
+                    onAccept = () => DebugStartMakwagiIron()
                 }));
 
             if (grocerNpc != null)
@@ -269,9 +299,24 @@ namespace MomGame
             return npc;
         }
 
+        NPCController SpawnCaptainSika()
+        {
+            var style = new CharacterStyle { skin = Pal.Skins[1], shirt = Pal.H("#00E5FF"), pants = Pal.H("#212121"), hairStyle = HairStyle.Cap, glasses = true };
+            var go = CharacterBuilder.Build("CaptainSika", style);
+            go.transform.position = new Vector3(-28f, 0.15f, -30.5f);
+            go.transform.rotation = Quaternion.Euler(0, 0, 0);
+            var npc = go.AddComponent<NPCController>();
+            npc.mode = NPCMode.Idle;
+            npc.waveAtPlayer = true;
+            return npc;
+        }
+
         public void DebugStartChicletsDuel() => ChicletsDuelQuest.Launch(grocerNpc, () => MarkInterrupterDone("chiclets_duel"));
         public void DebugStartBakeryQuest() => BakeryInfiltrationQuest.Launch(bakerNpc, () => MarkInterrupterDone("bakery_queue"));
         public void DebugStartCatCartel() => CatCartelQuest.Launch(_antarCat, () => MarkInterrupterDone("cat_cartel"));
+        public void DebugStartTokTokDrift() => TokTokDriftQuest.Launch(() => MarkInterrupterDone("toktok_drift"));
+        public void DebugStartMakwagiIron() => MakwagiIronQuest.Launch(makwagiNpc, () => MarkInterrupterDone("makwagi_iron"));
+        public void DebugStartKosharySymphony() => KosharySymphonyQuest.Launch(kosharyNpc, () => { MarkInterrupterDone("koshary_rush"); StartCoroutine(KosharyTurboRoutine()); });
 
         public void DebugCycleWallet()
         {
@@ -413,6 +458,7 @@ namespace MomGame
                         _visitedStreet = true;
                         Complete("go_down");
                         Reveal("buy_items");
+                        AudioManager.PushMusic("music_street");
                         UIManager.ComicPop("شارع المحطة!", UIKit.Teal);
                         CheckListProgress();
                     }
@@ -486,6 +532,10 @@ namespace MomGame
                     }
                     if (mido != null && !mido.active)
                         mido.Activate(new Vector3(0f, 0.15f, -17f));
+                    return;
+
+                case "patience:red":
+                    AudioManager.PushMusic("music_emergency");
                     return;
 
                 case "enter:return_apartment":
