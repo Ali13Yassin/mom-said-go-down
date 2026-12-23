@@ -241,7 +241,23 @@ namespace MomGame
 
         public static void Clear(Transform t)
         {
+            if (t == null) return;
             for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(t.GetChild(i).gameObject);
+        }
+
+        /// <summary>Selects the first active, interactable Selectable under root so gamepads can navigate immediately.</summary>
+        public static void SelectFirst(Transform root)
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null || root == null) return;
+            foreach (var s in root.GetComponentsInChildren<Selectable>(false))
+            {
+                if (s.IsInteractable() && s.gameObject.activeInHierarchy)
+                {
+                    es.SetSelectedGameObject(s.gameObject);
+                    return;
+                }
+            }
         }
 
         public static VerticalLayoutGroup VList(GameObject go, float spacing, int pad, TextAnchor align = TextAnchor.UpperCenter, bool fitHeight = false)

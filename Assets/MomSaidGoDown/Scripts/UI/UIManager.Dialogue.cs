@@ -84,6 +84,7 @@ namespace MomGame
                 var b = UIKit.Btn(_choicesRoot, (i + 1) + ". " + choices[i], i == 0 ? UIKit.Teal : UIKit.Brown, UIKit.Cream, 28, () => onPick?.Invoke(idx));
                 UIKit.Size(b, 66);
             }
+            UIKit.SelectFirst(_choicesRoot);
         }
 
         // ------------------------------------------------------------- phone

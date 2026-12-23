@@ -22,7 +22,8 @@ namespace MomGame
         public bool InGameplay { get; private set; }
 
         // HUD widgets
-        RtlText _levelTitle, _objectives, _shopping, _money, _timer, _missed, _bag, _prompt, _extra;
+        RtlText _levelTitle, _objectives, _shopping, _money, _timer, _missed, _bag, _prompt, _extra, _controlsHint;
+        string _lastPromptText;
         Image _timerBg, _promptBg, _extraBg, _missedBg;
         Image _fade;
 
@@ -31,6 +32,7 @@ namespace MomGame
             Instance = this;
             BuildCanvas();
             BuildHud();
+            BuildArcadeHud();
             BuildHudExtras();
             BuildDialogue();
             BuildPhone();
@@ -39,8 +41,22 @@ namespace MomGame
             GameEvents.InventoryChanged += RefreshHud;
             GameEvents.ShoppingListChanged += RefreshHud;
             GameEvents.ObjectivesChanged += RefreshHud;
-            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (s, m) => OnSceneLoaded();
+            GameInput.OnDeviceChanged += OnDeviceChanged;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnUnitySceneLoaded;
         }
+
+        void OnDestroy()
+        {
+            GameEvents.MoneyChanged -= RefreshHud;
+            GameEvents.InventoryChanged -= RefreshHud;
+            GameEvents.ShoppingListChanged -= RefreshHud;
+            GameEvents.ObjectivesChanged -= RefreshHud;
+            GameInput.OnDeviceChanged -= OnDeviceChanged;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnUnitySceneLoaded;
+        }
+
+        void OnDeviceChanged(InputDeviceKind _) => RefreshDevicePrompts();
+        void OnUnitySceneLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m) => OnSceneLoaded();
 
         void BuildCanvas()
         {
@@ -72,16 +88,17 @@ namespace MomGame
 
         void OnSceneLoaded()
         {
+            if (this == null || _modalRoot == null || _menuRoot == null) return;
             _modals.Clear();
             UIKit.Clear(_modalRoot);
             UIKit.Clear(_menuRoot);
             ShowDialogue(false);
             HidePhone();
             InGameplay = false;
-            _hud.gameObject.SetActive(false);
+            if (_hud != null) _hud.gameObject.SetActive(false);
             _lastMoney = int.MinValue;
             if (_minimapRoot != null) _minimapRoot.gameObject.SetActive(false);
-            _fade.color = new Color(0, 0, 0, 0);
+            if (_fade != null) _fade.color = new Color(0, 0, 0, 0);
         }
 
         // ------------------------------------------------------------- modal bookkeeping
@@ -99,6 +116,7 @@ namespace MomGame
 
         void Update()
         {
+            GameInput.PollDevice();
             bool dialogueChoices = _choicesRoot != null && _choicesRoot.gameObject.activeSelf;
             bool phoneButtons = _phoneRoot != null && _phoneRoot.gameObject.activeSelf;
             bool free = !InGameplay || ModalOpen || dialogueChoices || phoneButtons || (GameManager.Instance != null && GameManager.Instance.Paused);
@@ -106,16 +124,22 @@ namespace MomGame
             Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = free;
 
+            bool inOverlay = (ModeSwitchManager.Instance != null && ModeSwitchManager.Instance.Active)
+                          || (CinematicQTE.Instance != null && CinematicQTE.Instance.Active)
+                          || (EdgarWrightDirector.Instance != null && EdgarWrightDirector.Instance.Active);
+
             if (InGameplay && LevelManager.Instance != null && !LevelManager.Instance.Finished)
             {
-                if (GameInput.PausePressed)
+                if (!inOverlay && (GameInput.PausePressed || (ModalOpen && GameInput.CancelPressed)))
                 {
-                    if (_modals.Contains("pause")) ClosePause();
+                    if (_modals.Contains("debug_quests")) CloseDebugQuests();
+                    else if (_modals.Contains("pause")) ClosePause();
                     else if (_modals.Contains("settings")) CloseSettings();
                     else if (_modals.Contains("inventory")) CloseInventory();
                     else if (_modals.Contains("shop")) CloseShop();
                     else if (_modals.Contains("inspect")) CloseInspect();
-                    else if (!ModalOpen && !DialogueManager.Instance.IsActive) OpenPause();
+                    else if (_modals.Contains("checkout")) CloseCheckout();
+                    else if (!ModalOpen && !DialogueManager.Instance.IsActive && GameInput.PausePressed) OpenPause();
                 }
                 else if (GameInput.InventoryPressed && !DialogueManager.Instance.IsActive)
                 {
@@ -123,6 +147,12 @@ namespace MomGame
                     else if (!ModalOpen) OpenInventory();
                 }
                 UpdateTimerHud();
+                UpdateArcadeHud();
+            }
+            else if (!InGameplay && GameInput.CancelPressed)
+            {
+                if (_modals.Contains("settings")) CloseSettings();
+                else if (_menuRoot != null && _menuRoot.Find("MainMenu") == null && _menuRoot.childCount > 0) ShowMainMenu();
             }
             UpdateToasts();
             UpdateHudExtras();
@@ -183,9 +213,22 @@ namespace MomGame
             UIKit.Stretch((RectTransform)_prompt.transform, 10, 2, 10, 2);
             _promptBg.gameObject.SetActive(false);
 
-            // controls hint
-            var hint = UIKit.Label(_hud, "WASD حركة  |  Shift جري  |  Space نط  |  E تفاعل  |  Q رد على ماما  |  Tab الشنطة  |  Esc إيقاف", 20, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleCenter, true, true);
-            UIKit.Place((RectTransform)hint.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(1300, 34));
+            // controls hint (updates live between Keyboard and Controller)
+            _controlsHint = UIKit.Label(_hud, "", 20, new Color(1, 1, 1, 0.88f), TextAnchor.MiddleCenter, true, true);
+            UIKit.Place((RectTransform)_controlsHint.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(1400, 34));
+            RefreshDevicePrompts();
+        }
+
+        void RefreshDevicePrompts()
+        {
+            if (_controlsHint != null)
+            {
+                _controlsHint.Set(GameInput.UsingGamepad
+                    ? "LS حركة  |  RS كاميرا  |  RT جري  |  A نط  |  X تفاعل  |  Select الشنطة  |  Start إيقاف"
+                    : "WASD حركة  |  Shift جري  |  Space نط  |  E تفاعل  |  Tab الشنطة  |  Esc إيقاف");
+            }
+            if (!string.IsNullOrEmpty(_lastPromptText) && _promptBg != null && _promptBg.gameObject.activeSelf)
+                _prompt.Set(GameInput.Glyph("interact") + " " + _lastPromptText);
         }
 
         public void EnterGameplay(LevelConfig cfg)
@@ -277,18 +320,18 @@ namespace MomGame
         {
             var t = TimerManager.Instance;
             if (t == null) return;
-            _timer.Set("الوقت " + TimerManager.Format(t.Remaining));
-            bool low = t.Remaining < 60f;
+            _timer.Set("الوقت " + TimerManager.Format(t.Elapsed));
             var fill = _timerBg.transform.Find("Fill").GetComponent<Image>();
-            fill.color = low ? Color.Lerp(UIKit.Red, UIKit.Brown, Mathf.PingPong(Time.time * 2f, 1f)) : UIKit.Brown;
+            fill.color = t.Stage == PatienceStage.Red ? Color.Lerp(UIKit.Red, UIKit.Brown, Mathf.PingPong(Time.time * 3f, 1f)) : UIKit.Brown;
         }
 
         public void SetPrompt(string text)
         {
+            _lastPromptText = text;
             if (_promptBg == null) return;
             bool show = !string.IsNullOrEmpty(text) && InGameplay;
             if (_promptBg.gameObject.activeSelf != show) _promptBg.gameObject.SetActive(show);
-            if (show) _prompt.Set("[E] " + text);
+            if (show) _prompt.Set(GameInput.Glyph("interact") + " " + text);
         }
 
         // ------------------------------------------------------------- toasts / banners

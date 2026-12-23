@@ -13,6 +13,8 @@ namespace MomGame
         public string greeting = "اتفضل يا باشا، تحت أمرك!";
         public bool closed;
         public string closedMessage = "المحل مقفول دلوقتي!";
+        public bool refusesUnbroken200;
+        public bool givesChicletsOn200 = true;
         public NPCController seller;
 
         public override string Prompt => "اشتري من " + shopNameAr;
@@ -27,14 +29,31 @@ namespace MomGame
             }
             if (seller != null) { seller.FaceTarget(player.transform, 3f); seller.rig?.Talk(1.2f); }
             AudioManager.Voice(false);
+
+            // If this shop refuses an unbroken 200 EGP note, reject immediately with comic feedback
+            if (refusesUnbroken200 && MoneyManager.HasUnbroken200)
+            {
+                UIManager.Toast("معيش فكة للـ 200 يا نجم! فكّها من أي مهمة في الشارع الأول!", UIKit.Gold);
+                UIManager.ComicPop("مفيش فكة!", UIKit.Red);
+                AudioManager.Play("error");
+                GameInput.Rumble(0.3f, 0.2f, 0.14f);
+                return;
+            }
+
+            // Arcade Side-Quest Simulator flow: launch the 2D Bag-Packing counter micro-game (no spreadsheet menu!)
+            if (ModeSwitchManager.Instance != null && !AutoPilot.Active)
+            {
+                GameEvents.Raise("shop_open:" + id);
+                BagPackMiniGame.Launch(this, () => GameEvents.Raise("shop_closed:" + id));
+                return;
+            }
+
             UIManager.Instance.OpenShop(this);
             GameEvents.Raise("shop_open:" + id);
         }
 
-        public int PriceOf(string productId) => PriceBook.Price(productId);
-
-        /// <summary>Buy qty of a product. Returns true on success.</summary>
-        public bool Buy(string productId, int qty)
+        /// <summary>Used by BagPackMiniGame when player drops an item into the open bag.</summary>
+        public bool BuyFromBagGame(string productId, int qty, bool suppressChiclets)
         {
             if (qty <= 0) return false;
             if (outOfStock.Contains(productId))
@@ -44,13 +63,77 @@ namespace MomGame
                 return false;
             }
             int total = PriceOf(productId) * qty;
+            bool wasUnbroken = MoneyManager.HasUnbroken200;
             if (!MoneyManager.TrySpend(total, productId)) return false;
+            if (wasUnbroken)
+            {
+                MoneyManager.Break200("shop_" + id);
+                if (!suppressChiclets && givesChicletsOn200 && !GameManager.Instance.Run.hasFakkaCard)
+                    MoneyManager.GiveChiclets(1, id);
+            }
             if (productId == "foul")
             {
-                UIManager.Toast("يا سلام! سندوتش فول سخن... (اتاكل خلاص)", UIKit.Gold);
+                UIManager.Toast("سندوتش فول سخن... سرعة زيادة!", UIKit.Gold);
+                MoneyManager.AddScore(150, "فول سخن!");
+                if (PlayerController.Instance != null)
+                    PlayerController.Instance.SpeedMultiplier = Mathf.Max(PlayerController.Instance.SpeedMultiplier, 1.15f);
                 GameManager.Instance.Log("ate_foul");
             }
-            else InventoryManager.Add(productId, qty);
+            else
+            {
+                InventoryManager.Add(productId, qty);
+                if (ShoppingListManager.Contains(productId))
+                    MoneyManager.AddScore(200, "تمام!");
+            }
+            if (seller != null) seller.rig?.Talk(1f);
+            GameEvents.Raise("bought:" + productId);
+            return true;
+        }
+
+        public int PriceOf(string productId) => PriceBook.Price(productId);
+
+        /// <summary>Buy qty of a product. Enforces the 200 EGP Fakka Crisis and Chiclets gum mechanic.</summary>
+        public bool Buy(string productId, int qty)
+        {
+            if (qty <= 0) return false;
+            if (outOfStock.Contains(productId))
+            {
+                UIManager.Toast("خلصان يا باشا!", UIKit.Red);
+                AudioManager.Play("error");
+                return false;
+            }
+            if (refusesUnbroken200 && MoneyManager.HasUnbroken200)
+            {
+                UIManager.Toast("معيش فكة للـ 200 يا نجم! فكها من أي محل أو مهمة الأول!", UIKit.Gold);
+                UIManager.ComicPop("مفيش فكة!", UIKit.Red);
+                AudioManager.Play("error");
+                GameInput.Rumble(0.3f, 0.2f, 0.14f);
+                return false;
+            }
+            int total = PriceOf(productId) * qty;
+            bool wasUnbroken = MoneyManager.HasUnbroken200;
+            if (!MoneyManager.TrySpend(total, productId)) return false;
+            if (wasUnbroken)
+            {
+                MoneyManager.Break200("shop_" + id);
+                if (givesChicletsOn200 && !GameManager.Instance.Run.hasFakkaCard)
+                {
+                    MoneyManager.GiveChiclets(1, id);
+                    UIManager.Toast("معلش مفيش فكة... خد لبان شيكليتس بالباقي!", UIKit.Red);
+                }
+            }
+            if (productId == "foul")
+            {
+                UIManager.Toast("يا سلام! سندوتش فول سخن... سرعة زيادة!", UIKit.Gold);
+                MoneyManager.AddScore(150, "فول سخن!");
+                GameManager.Instance.Log("ate_foul");
+            }
+            else
+            {
+                InventoryManager.Add(productId, qty);
+                if (ShoppingListManager.Contains(productId))
+                    MoneyManager.AddScore(200, "تمام!");
+            }
             if (seller != null) seller.rig?.Talk(1f);
             GameEvents.Raise("bought:" + productId);
             return true;

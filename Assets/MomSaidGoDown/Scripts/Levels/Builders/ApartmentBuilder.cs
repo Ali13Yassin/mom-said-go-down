@@ -13,7 +13,7 @@ namespace MomGame
     public static class ApartmentBuilder
     {
         public const float H = 3f;
-        public const int TopFloor = 5;
+        public const int TopFloor = 6;
         public const float TopY = TopFloor * H;
 
         public class Refs
@@ -30,7 +30,7 @@ namespace MomGame
 
         static Material M(Color c, float s = 0.2f) => MaterialLibrary.Get(c, s);
 
-        public static Refs Build(Transform parent)
+        public static Refs Build(Transform parent, bool includeOutsideBackdrop = true)
         {
             var refs = new Refs();
             var root = WorldKit.Group(parent, "ApartmentBuilding");
@@ -84,18 +84,27 @@ namespace MomGame
                 }
                 Elevator(fl, y, f, refs);
             }
-            // ceiling above top floor
-            WorldKit.BoxMM(root, "Roof", new Vector3(-9.4f, TopFloor * H + H, -16.5f), new Vector3(9.4f, TopFloor * H + H + 0.3f, 8.4f), slabM);
+            // ceiling / walkable roof slab (السطح) above top floor
+            float roofY = TopFloor * H + H;
+            WorldKit.BoxMM(root, "Roof", new Vector3(-9.4f, roofY, -16.5f), new Vector3(9.4f, roofY + 0.3f, 8.4f), slabM);
+            // Roof parapet walls + satellite dish + pigeon coop props (ready for Phase 2 Quest 1)
+            var roofG = WorldKit.Group(root, "RoofTop");
+            WorldKit.BoxMM(roofG, "ParapetN", new Vector3(-9.4f, roofY + 0.3f, 8.1f), new Vector3(9.4f, roofY + 1.3f, 8.4f), wallM);
+            WorldKit.BoxMM(roofG, "ParapetS", new Vector3(-9.4f, roofY + 0.3f, -16.5f), new Vector3(9.4f, roofY + 1.3f, -16.2f), wallM);
+            WorldKit.BoxMM(roofG, "ParapetW", new Vector3(-9.4f, roofY + 0.3f, -16.5f), new Vector3(-9.1f, roofY + 1.3f, 8.4f), wallM);
+            WorldKit.BoxMM(roofG, "ParapetE", new Vector3(9.1f, roofY + 0.3f, -16.5f), new Vector3(9.4f, roofY + 1.3f, 8.4f), wallM);
+            WorldKit.Cyl(roofG, "SatelliteDish", new Vector3(-5f, roofY + 1.4f, -12f), 1.4f, 0.15f, M(Pal.H("#DCE3E8"), 0.6f), false, Quaternion.Euler(45, 25, 0));
+            WorldKit.Box(roofG, "PigeonCoop", new Vector3(5.5f, roofY + 1.5f, 3f), new Vector3(3.2f, 2.4f, 2.6f), MaterialLibrary.Textured("wood", Pal.H("#7A4A26"), Vector2.one), true);
 
             Stairwell(root, wallM, wallLow, granito);
-            Lobby(root, refs, wallM, wallLow);
+            Lobby(root, refs, wallM, wallLow, includeOutsideBackdrop);
             Apartment(root, refs, wallM, tiles);
             return refs;
         }
 
         static string OrdinalAr(int f)
         {
-            switch (f) { case 1: return "الأول"; case 2: return "التاني"; case 3: return "التالت"; case 4: return "الرابع"; case 5: return "الخامس"; default: return "الأرضي"; }
+            switch (f) { case 1: return "الأول"; case 2: return "التاني"; case 3: return "التالت"; case 4: return "الرابع"; case 5: return "الخامس"; case 6: return "السادس"; default: return "الأرضي"; }
         }
 
         static void Door(Transform p, Vector3 pos, string label, bool open)
@@ -170,7 +179,7 @@ namespace MomGame
             }
         }
 
-        static void Lobby(Transform root, Refs refs, Material wallM, Material wallLow)
+        static void Lobby(Transform root, Refs refs, Material wallM, Material wallLow, bool includeOutsideBackdrop)
         {
             var lb = WorldKit.Group(root, "Lobby");
             const float fz = -14.4f; // building front line
@@ -219,7 +228,8 @@ namespace MomGame
                 WorldKit.Box(ext, "Cornice", new Vector3(0, f * H, fz - 0.08f), new Vector3(19f, 0.15f, 0.2f), M(Pal.H("#F0E2C8")), false);
             WorldKit.Sign(ext, "عمارة 17", new Vector3(0, 2.8f, fz - 0.1f), Quaternion.Euler(0, 180, 0), 1.3f, 0.4f, Pal.H("#1D4E89"), Color.white, 0.04f);
 
-            // outside: sidewalk + street strip + facing buildings
+            // outside: sidewalk + street strip + facing buildings (skipped when embedded in Sharea Al-Mahatta Sandbox)
+            if (!includeOutsideBackdrop) return;
             var outside = WorldKit.Group(root, "Outside");
             WorldKit.BoxMM(outside, "Sidewalk", new Vector3(-30, -0.3f, -20f), new Vector3(30, 0.0f, fz), MaterialLibrary.Textured("sidewalk", Color.white, new Vector2(20, 2)));
             WorldKit.BoxMM(outside, "Street", new Vector3(-30, -0.45f, -32f), new Vector3(30, -0.15f, -20f), MaterialLibrary.Textured("asphalt", Color.white, new Vector2(20, 4)));

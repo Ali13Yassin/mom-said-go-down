@@ -9,19 +9,7 @@ EditorBuildSettings:
     path: Assets/MomSaidGoDown/Scenes/MainMenu.unity
     guid: dc86157237d8749468f02f8708545782
   - enabled: 1
-    path: Assets/MomSaidGoDown/Scenes/Level01_Home.unity
-    guid: 3eb855efcaf4b4b4783d43122bdcd4ce
-  - enabled: 1
-    path: Assets/MomSaidGoDown/Scenes/Level02_Hara.unity
-    guid: 1de7a51c0ed047c4db1afdf078987f56
-  - enabled: 1
-    path: Assets/MomSaidGoDown/Scenes/Level03_Supermarket.unity
-    guid: 6971cf4c1862ba94c84d45f75bd152d5
-  - enabled: 1
-    path: Assets/MomSaidGoDown/Scenes/Level04_Errand.unity
-    guid: 86bc06e2e40d41847a6f012411b7db96
-  - enabled: 1
-    path: Assets/MomSaidGoDown/Scenes/Level05_Inspection.unity
-    guid: 9e97476038db3c3489006c2cd1df5f38
+    path: Assets/MomSaidGoDown/Scenes/ShareaAlMahatta.unity
+    guid: 52b451fa6d0e0333b922daa7b6dd7cc9
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

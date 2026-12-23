@@ -11,12 +11,24 @@ namespace MomGame
         public int qty;
     }
 
-    /// <summary>Everything that carries from level to level during one errand.</summary>
+    public enum PatienceStage { Calm = 0, Yellow = 1, Orange = 2, Red = 3 }
+
+    /// <summary>Everything carried across a single arcade run in Sharea Al-Mahatta.</summary>
     [Serializable]
     public class RunState
     {
-        public int money;
-        public int startMoney;
+        public int money = 200;
+        public int startMoney = 200;
+        public bool hasUnbroken200 = true;
+        public int chicletsCount;
+        public bool hasFakkaCard;
+        public int bonusScore;
+        public float chaosMultiplier = 1f;
+        public int sideQuestsDone;
+        public string dayModifierId = "";
+        public string walletScenario = "";
+        public int runSeed;
+
         public List<ItemStack> inventory = new List<ItemStack>();
         public List<ListEntry> shoppingList = new List<ListEntry>();
         public int mistakes;

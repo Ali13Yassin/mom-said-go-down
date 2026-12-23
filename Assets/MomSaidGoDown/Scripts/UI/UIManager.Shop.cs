@@ -92,6 +92,7 @@ namespace MomGame
                 }
             }
             _shopMoney.Set("معاك: " + MoneyManager.Balance + " جنيه");
+            UIKit.SelectFirst(_shopList);
         }
 
         public void CloseShop()
@@ -280,8 +281,9 @@ namespace MomGame
             var run = GameManager.Instance.Run;
             var stats = UIKit.Label(body, "الفلوس: " + run.money + " جنيه\nمكالمات اترد عليها: " + run.answeredCalls + "  |  فايتة: " + run.missedCalls + "\nأخطاء: " + run.mistakes, 24, UIKit.Brown, TextAnchor.UpperRight, false);
             UIKit.Place((RectTransform)stats.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -320), new Vector2(560, 160));
-            var close = UIKit.Btn(body, "اقفل (Tab)", UIKit.Red, Color.white, 28, CloseInventory);
+            var close = UIKit.Btn(body, "اقفل", UIKit.Red, Color.white, 28, CloseInventory);
             UIKit.Place((RectTransform)close.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 0), new Vector2(300, 70));
+            UIKit.SelectFirst(body);
         }
 
         public void CloseInventory() => CloseModalObject("inventory");

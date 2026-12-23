@@ -11,12 +11,12 @@ namespace MomGame
     {
         public static PlayerController Instance { get; private set; }
 
-        public float walkSpeed = 4.2f;
-        public float runSpeed = 7.6f;
-        public float acceleration = 14f;
-        public float jumpHeight = 1.25f;
-        public float gravity = -24f;
-        public float turnSpeed = 14f;
+        public float walkSpeed = 5.5f;
+        public float runSpeed = 9.4f;
+        public float acceleration = 20f;
+        public float jumpHeight = 1.45f;
+        public float gravity = -26f;
+        public float turnSpeed = 16f;
         public CharacterRig rig;
         public Transform cameraTransform;
 
@@ -61,9 +61,9 @@ namespace MomGame
             if (run) { Stamina -= Difficulty.StaminaDrain * dt; _regenDelay = 0.7f; if (Stamina <= 0f) { Stamina = 0f; _exhausted = true; AudioManager.Play("error", 0.3f, 0.7f); } }
             else if (_regenDelay > 0f) _regenDelay -= dt;
             else Stamina = Mathf.Min(1f, Stamina + Difficulty.StaminaRegen * dt);
-            // heavier bags = slower (capped)
-            float weight = 1f - Mathf.Min(0.22f, InventoryManager.TotalItems * Difficulty.BagWeightPerItem);
-            BagSlowdown = weight;
+            // Pure arcade feel: zero grocery bag slowdown
+            BagSlowdown = 1f;
+            float weight = 1f;
 
             Vector3 fwd = Vector3.forward, right = Vector3.right;
             if (cameraTransform != null)

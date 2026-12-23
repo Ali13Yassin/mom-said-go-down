@@ -29,6 +29,9 @@ namespace MomGame
             Systems.AddComponent<SceneLoader>();
             Systems.AddComponent<DialogueManager>();
             Systems.AddComponent<PhoneCallManager>();
+            Systems.AddComponent<ModeSwitchManager>();
+            Systems.AddComponent<EdgarWrightDirector>();
+            Systems.AddComponent<CinematicQTE>();
             Systems.AddComponent<UIManager>();
 
             var es = new GameObject("EventSystem");

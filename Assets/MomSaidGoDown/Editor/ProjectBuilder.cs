@@ -23,9 +23,12 @@ namespace MomGame.EditorTools
         const string Gen = Root + "/Generated";
         const string Content = Root + "/Resources/Content";
         const string AudioDir = Root + "/Resources/Audio";
+        const string MinigamesDir = Root + "/Resources/Minigames";
+        const string FontsDir = Root + "/Resources/Fonts";
         const string ScenesDir = Root + "/Scenes";
         const string PrefabsDir = Root + "/Prefabs";
         public const string PlayerPath = "Builds/Windows/MomSaidGoDown.exe";
+        public const string LinuxPlayerPath = "Builds/Linux/MomSaidGoDown.x86_64";
 
         [MenuItem("Mom Said Go Down/1. Build Everything (content, audio, prefabs, scenes)", priority = 1)]
         public static void BuildAll()
@@ -39,15 +42,11 @@ namespace MomGame.EditorTools
                 EditorUtility.DisplayProgressBar("Mom Said Go Down", "Audio", 0.2f);
                 BuildAudio();
                 InstallHooks();
-                string[] names = GameContent.SceneNames;
+                string[] names = { GameContent.SceneNames[0], GameContent.SceneNames[1] };
                 Action[] builders =
                 {
                     MainMenuBuilder.Build,
-                    () => HomeLevelBuilder.Build(1),
-                    Level02Builder.Build,
-                    Level03Builder.Build,
-                    Level04Builder.Build,
-                    () => HomeLevelBuilder.Build(5),
+                    SandboxBuilder.Build,
                 };
                 var scenes = new List<EditorBuildSettingsScene>();
                 for (int i = 0; i < names.Length; i++)
@@ -91,8 +90,26 @@ namespace MomGame.EditorTools
             return report.summary.result == BuildResult.Succeeded;
         }
 
+        [MenuItem("Mom Said Go Down/3. Build Linux Player", priority = 3)]
+        public static bool BuildLinuxPlayer()
+        {
+            var opts = new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = LinuxPlayerPath,
+                target = BuildTarget.StandaloneLinux64,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(opts);
+            Debug.Log("[Builder] Linux Player build: " + report.summary.result + " errors=" + report.summary.totalErrors + " size=" + report.summary.totalSize);
+            return report.summary.result == BuildResult.Succeeded;
+        }
+
         [MenuItem("Mom Said Go Down/Open Main Menu Scene", priority = 20)]
         public static void OpenMenu() => EditorSceneManager.OpenScene(ScenesDir + "/MainMenu.unity");
+
+        [MenuItem("Mom Said Go Down/Open Sharea Al-Mahatta Sandbox", priority = 21)]
+        public static void OpenSandbox() => EditorSceneManager.OpenScene(ScenesDir + "/ShareaAlMahatta.unity");
 
         public static void BatchBuildAll()
         {
@@ -128,11 +145,11 @@ namespace MomGame.EditorTools
 
         static void Prepare()
         {
-            // regenerate generated folders from scratch (scripts and hand-made assets are never touched)
+            // regenerate generated folders from scratch (scripts, Resources/Audio, Resources/Minigames and Resources/Fonts are never touched)
             foreach (var p in new[] { Gen, Content, PrefabsDir })
                 if (AssetDatabase.IsValidFolder(p)) AssetDatabase.DeleteAsset(p);
             foreach (var p in new[] { Gen + "/Materials", Gen + "/Textures", Gen + "/Profiles", Content + "/Products", Content + "/Dialogues",
-                                      Content + "/Calls", Content + "/Levels", Content + "/Events", AudioDir, ScenesDir, PrefabsDir })
+                                      Content + "/Calls", Content + "/Levels", Content + "/Events", AudioDir, MinigamesDir, FontsDir, ScenesDir, PrefabsDir })
                 EnsureFolder(p);
             MaterialLibrary.ClearCache();
         }
@@ -150,16 +167,27 @@ namespace MomGame.EditorTools
 
         static void BuildAudio()
         {
+            // Preserve any user-supplied .mp3, .ogg, or .wav real street audio / copyrighted music!
             foreach (var n in SoundSynth.AllClipNames)
             {
-                string path = $"{AudioDir}/{n}.wav";
-                if (File.Exists(path)) continue; // keep any hand-replaced audio
-                File.WriteAllBytes(path, SoundSynth.ToWav(SoundSynth.Generate(n)));
+                string wav = $"{AudioDir}/{n}.wav";
+                string mp3 = $"{AudioDir}/{n}.mp3";
+                string ogg = $"{AudioDir}/{n}.ogg";
+                if (File.Exists(mp3) || File.Exists(ogg))
+                {
+                    // Remove old procedural WAV placeholder so Resources.Load picks the real track cleanly
+                    if (File.Exists(wav)) AssetDatabase.DeleteAsset(wav);
+                    continue;
+                }
+                if (File.Exists(wav)) continue;
+                File.WriteAllBytes(wav, SoundSynth.ToWav(SoundSynth.Generate(n)));
             }
             AssetDatabase.Refresh();
             foreach (var n in SoundSynth.AllClipNames)
             {
-                var imp = AssetImporter.GetAtPath($"{AudioDir}/{n}.wav") as AudioImporter;
+                string clipPath = File.Exists($"{AudioDir}/{n}.mp3") ? $"{AudioDir}/{n}.mp3" :
+                                  File.Exists($"{AudioDir}/{n}.ogg") ? $"{AudioDir}/{n}.ogg" : $"{AudioDir}/{n}.wav";
+                var imp = AssetImporter.GetAtPath(clipPath) as AudioImporter;
                 if (imp == null) continue;
                 var st = imp.defaultSampleSettings;
                 bool longClip = n.StartsWith("music") || n.StartsWith("amb");

@@ -293,21 +293,14 @@ namespace MomGame
             return c;
         }
 
-        public static readonly string[] SceneNames = { "MainMenu", "Level01_Home", "Level02_Hara", "Level03_Supermarket", "Level04_Errand", "Level05_Inspection" };
+        public static readonly string[] SceneNames = { "MainMenu", "ShareaAlMahatta", "Level02_Hara", "Level03_Supermarket", "Level04_Errand", "Level05_Inspection" };
 
         static void CreateLevels(List<LevelConfig> l)
         {
-            var a = Lv(1, SceneNames[1], "النزول من البيت", "Leaving Home", "ماما بتنادي... والمشوار لسه بيبدأ.", 300, 120);
-            a.objectives.Add(O("talk_mom", "كلّم ماما في المطبخ"));
-            a.objectives.Add(O("find_keys", "دوّر على مفاتيح الشقة", false, true));
-            a.objectives.Add(O("leave_apt", "اطلع من الشقة", false, true));
-            a.objectives.Add(O("call_elevator", "جرّب الأسانسير", false, true));
-            a.objectives.Add(O("pass_neighbor", "عدّي من أم سيد على السلم", false, true));
-            a.objectives.Add(O("go_down", "انزل على السلم للدور الأرضي", false, true));
-            a.objectives.Add(O("exit_building", "اطلع من باب العمارة", false, true));
-            a.objectives.Add(O("opt_ball", "رجّع الكورة لكريم", true));
-            a.objectives.Add(O("opt_listen", "اسمع أم سيد للآخر", true));
-            a.objectives.Add(O("opt_bawab", "سلّم على عم عبده البواب", true));
+            var a = Lv(1, SceneNames[1], "شارع المحطة", "Sharea Al-Mahatta", "٢٠٠ جنيه مش مفكوكة... هات عيش وتعالى بسرعة!", 360, 180);
+            a.objectives.Add(O("go_down", "انزل الشارع من العمارة"));
+            a.objectives.Add(O("buy_items", "جيب حاجات ماما (وفُك الـ 200!)", false, true));
+            a.objectives.Add(O("return_home", "ارجع شقة ماما للتفتيش!", false, true));
             l.Add(a);
 
             a = Lv(2, SceneNames[2], "الحارة المصرية", "The Egyptian Neighborhood", "الشارع زحمة، والفرن في حتة ما... ربنا يستر.", 300, 150);

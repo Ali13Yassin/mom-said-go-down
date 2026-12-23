@@ -30,6 +30,7 @@ namespace MomGame
         public int quality = -1;
         public int difficulty = 1;
         public bool minimap = true;
+        public bool rumble = true;
     }
 
     /// <summary>Persists progress (JSON file) and settings (PlayerPrefs).</summary>

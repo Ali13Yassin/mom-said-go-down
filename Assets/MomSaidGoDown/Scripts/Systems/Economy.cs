@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MomGame
 {
-    /// <summary>Wallet. Operates on GameManager.Run.money.</summary>
+    /// <summary>Wallet + 200 EGP Fakka Crisis + Chiclets gum penalty + Chaos Score.</summary>
     public class MoneyManager : MonoBehaviour
     {
         public static MoneyManager Instance { get; private set; }
@@ -12,6 +12,8 @@ namespace MomGame
 
         static RunState Run => GameManager.Instance.Run;
         public static int Balance => GameManager.Instance != null ? Run.money : 0;
+        public static bool HasUnbroken200 => GameManager.Instance != null && Run.hasUnbroken200;
+        public static int Chiclets => GameManager.Instance != null ? Run.chicletsCount : 0;
 
         public static bool CanAfford(int amount) => Balance >= amount;
 
@@ -38,11 +40,53 @@ namespace MomGame
             GameEvents.RaiseMoney();
         }
 
-        public static void Set(int amount)
+        public static void Set(int amount, bool unbroken200 = true)
         {
             Run.money = amount;
             Run.startMoney = amount;
+            Run.hasUnbroken200 = unbroken200 && amount >= 200;
             GameEvents.RaiseMoney();
+        }
+
+        /// <summary>Breaks Mama's crisp 200 EGP note into usable small change (فكة).</summary>
+        public static void Break200(string reason)
+        {
+            if (GameManager.Instance == null || !Run.hasUnbroken200) return;
+            Run.hasUnbroken200 = false;
+            GameManager.Instance.Log("broke_200:" + reason);
+            GameEvents.RaiseMoney();
+            GameEvents.Raise("fakka_unlocked");
+            AudioManager.Play("coin", 1f, 1.15f);
+            GameInput.Rumble(0.2f, 0.5f, 0.16f);
+            UIManager.ComicPop("فكة! +200", UIKit.Gold);
+        }
+
+        /// <summary>Shopkeeper gives Chiclets gum instead of real coins (-200 PTS each at Mama's inspection).</summary>
+        public static void GiveChiclets(int count, string reason)
+        {
+            if (GameManager.Instance == null || count <= 0) return;
+            if (Run.hasFakkaCard)
+            {
+                UIManager.ComicPop("كارت الفكة!", UIKit.Green);
+                return;
+            }
+            Run.chicletsCount += count;
+            GameManager.Instance.Log($"chiclets:{count}:{reason}");
+            GameEvents.RaiseMoney();
+            AudioManager.Play("error", 0.8f);
+            GameInput.Rumble(0.4f, 0.25f, 0.2f);
+            UIManager.ComicPop($"لبان شيكليتس! -{count * 200}", UIKit.Red);
+        }
+
+        /// <summary>Awards arcade score scaled by the current Chaos Multiplier.</summary>
+        public static void AddScore(int basePoints, string comicLabel = null)
+        {
+            if (GameManager.Instance == null || basePoints == 0) return;
+            int total = Mathf.RoundToInt(basePoints * Mathf.Max(1f, Run.chaosMultiplier));
+            Run.bonusScore += total;
+            GameEvents.RaiseMoney();
+            if (!string.IsNullOrEmpty(comicLabel))
+                UIManager.ComicPop(comicLabel + (total > 0 ? $" +{total}" : ""), total >= 0 ? UIKit.Gold : UIKit.Red);
         }
     }
 
@@ -89,7 +133,7 @@ namespace MomGame
         }
     }
 
-    /// <summary>Mom's list. Supports dynamic additions / swaps from phone calls.</summary>
+    /// <summary>Mama's visual shopping list. Supports non-intrusive GTA-style additions.</summary>
     public class ShoppingListManager : MonoBehaviour
     {
         public static ShoppingListManager Instance { get; private set; }
@@ -99,13 +143,17 @@ namespace MomGame
 
         public static IReadOnlyList<ListEntry> Entries => GameManager.Instance != null ? Run.shoppingList : new List<ListEntry>();
 
-        public static void Add(ListEntry e)
+        public static void Add(ListEntry e, bool silent = false)
         {
             var existing = Run.shoppingList.FirstOrDefault(x => x.id == e.id);
             if (existing != null) existing.qty = Mathf.Max(existing.qty, e.qty);
             else Run.shoppingList.Add(e.Clone());
             GameEvents.RaiseShoppingList();
-            UIManager.Toast("اتضاف للقائمة: " + ContentDatabase.NameOf(e.id) + (e.qty > 1 ? " ×" + e.qty : ""), UIKit.Gold);
+            if (!silent)
+            {
+                string label = "+ " + ContentDatabase.NameOf(e.id) + (e.qty > 1 ? " ×" + e.qty : "");
+                UIManager.MamaToast(label, e.id);
+            }
         }
 
         public static void Remove(string id)
@@ -113,7 +161,7 @@ namespace MomGame
             if (Run.shoppingList.RemoveAll(x => x.id == id) > 0)
             {
                 GameEvents.RaiseShoppingList();
-                UIManager.Toast("اتشال من القائمة: " + ContentDatabase.NameOf(id), UIKit.Red);
+                UIManager.MamaToast("بلاش " + ContentDatabase.NameOf(id), id);
             }
         }
 
