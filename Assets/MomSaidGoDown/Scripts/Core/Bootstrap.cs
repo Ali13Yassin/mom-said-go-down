@@ -18,7 +18,11 @@ namespace MomGame
         static void Init()
         {
             if (Systems != null) return;
+#if UNITY_WEBGL
+            Application.targetFrameRate = -1;
+#else
             Application.targetFrameRate = 120;
+#endif
             Systems = new GameObject("GameSystems");
             Object.DontDestroyOnLoad(Systems);
             Systems.AddComponent<GameManager>();

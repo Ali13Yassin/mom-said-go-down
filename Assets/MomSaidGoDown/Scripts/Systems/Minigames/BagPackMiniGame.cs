@@ -177,6 +177,9 @@ namespace MomGame
 
             Vector2 cursorPos = items.Count > 0 ? items[0].pos : Vector2.zero;
             Vector2 lastMouse = GameInput.MousePosition;
+            UIManager.ForceFreeCursor = true;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
             int packedCount = 0;
             bool chicletsSlapped = false;
             float bagPunch = 0f;
@@ -311,6 +314,7 @@ namespace MomGame
                 yield return null;
             }
 
+            UIManager.ForceFreeCursor = false;
             if (packedCount > 0)
             {
                 if (MoneyManager.HasUnbroken200 && chicletsSlapped)

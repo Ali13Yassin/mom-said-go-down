@@ -108,6 +108,10 @@ namespace MomGame
             GameManager.Instance.Lock("ui_" + key);
         }
 
+        public static bool ForceFreeCursor;
+        bool _lastFreeCursor;
+        bool _hasAppliedCursor;
+
         public void CloseModal(string key)
         {
             _modals.Remove(key);
@@ -119,14 +123,20 @@ namespace MomGame
             GameInput.PollDevice();
             bool dialogueChoices = _choicesRoot != null && _choicesRoot.gameObject.activeSelf;
             bool phoneButtons = _phoneRoot != null && _phoneRoot.gameObject.activeSelf;
-            bool free = !InGameplay || ModalOpen || dialogueChoices || phoneButtons || (GameManager.Instance != null && GameManager.Instance.Paused);
-            if (AutoPilot.Active) free = true;
-            Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = free;
-
             bool inOverlay = (ModeSwitchManager.Instance != null && ModeSwitchManager.Instance.Active)
                           || (CinematicQTE.Instance != null && CinematicQTE.Instance.Active)
                           || (EdgarWrightDirector.Instance != null && EdgarWrightDirector.Instance.Active);
+
+            bool free = !InGameplay || ModalOpen || dialogueChoices || phoneButtons || inOverlay || ForceFreeCursor
+                     || (GameManager.Instance != null && GameManager.Instance.Paused);
+            if (AutoPilot.Active) free = true;
+            if (!_hasAppliedCursor || _lastFreeCursor != free || (!free && GameInput.MouseLeftDown && Cursor.lockState != CursorLockMode.Locked))
+            {
+                _hasAppliedCursor = true;
+                _lastFreeCursor = free;
+                Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+                Cursor.visible = free;
+            }
 
             if (InGameplay && LevelManager.Instance != null && !LevelManager.Instance.Finished)
             {

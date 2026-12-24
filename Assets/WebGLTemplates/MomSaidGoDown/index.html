@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #121318;
+        color: #f4f4f6;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      #unity-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: min(1280px, 96vw);
+        max-height: 96vh;
+      }
+      #unity-fullscreen-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        max-height: calc(96vh - 46px);
+        background: #1b1d24;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      }
+      #unity-fullscreen-container:fullscreen,
+      #unity-fullscreen-container:-webkit-full-screen {
+        width: 100vw !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        aspect-ratio: auto !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      #unity-canvas {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+        background: #1b1d24;
+        outline: none;
+      }
+      #unity-loading-container {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: rgba(18, 19, 24, 0.92);
+        z-index: 5;
+      }
+      #unity-loading-title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        direction: rtl;
+      }
+      #unity-progress-bar-empty {
+        width: min(320px, 70%);
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+      }
+      #unity-progress-bar-full {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #f59e0b, #ef4444);
+        transition: width 0.12s ease-out;
+      }
+      #unity-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 4px 0;
+        gap: 12px;
+      }
+      #unity-build-title {
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0.9;
+      }
+      #unity-fullscreen-button {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: #232630;
+        color: #f4f4f6;
+        padding: 7px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #unity-fullscreen-button:hover {
+        background: #2f3340;
+      }
+      #unity-warning {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        display: none;
+        max-width: min(680px, 92vw);
+        border-radius: 8px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="unity-warning"></div>
+    <div id="unity-wrapper">
+      <div id="unity-fullscreen-container">
+        <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+        <div id="unity-loading-container">
+          <div id="unity-loading-title">{{{ PRODUCT_NAME }}}</div>
+          <div id="unity-progress-bar-empty">
+            <div id="unity-progress-bar-full"></div>
+          </div>
+        </div>
+      </div>
+      <div id="unity-footer">
+        <div id="unity-build-title">{{{ PRODUCT_NAME }}}</div>
+        <button id="unity-fullscreen-button" type="button">Fullscreen</button>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      const container = document.querySelector("#unity-fullscreen-container");
+      const loadingContainer = document.querySelector("#unity-loading-container");
+      const progressBarFull = document.querySelector("#unity-progress-bar-full");
+      const fullscreenBtn = document.querySelector("#unity-fullscreen-button");
+      let unityInstanceRef = null;
+
+      function unityShowBanner(msg, type) {
+        const warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+        }
+        const div = document.createElement("div");
+        div.textContent = msg;
+        div.style.padding = "10px 14px";
+        div.style.marginBottom = "6px";
+        div.style.borderRadius = "8px";
+        if (type === "error") {
+          div.style.background = "#b91c1c";
+          div.style.color = "#fff";
+        } else {
+          div.style.background = "#f59e0b";
+          div.style.color = "#111";
+          setTimeout(() => {
+            if (div.parentNode === warningBanner) warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        warningBanner.appendChild(div);
+        updateBannerVisibility();
+      }
+
+      function syncCanvasSize() {
+        const rect = container.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        window.dispatchEvent(new Event("resize"));
+      }
+
+      function updateFullscreenUI() {
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        fullscreenBtn.textContent = isFs ? "Exit Fullscreen" : "Fullscreen";
+        // Re-sync after the browser finishes exiting/entering fullscreen so the canvas never turns white.
+        requestAnimationFrame(() => {
+          syncCanvasSize();
+          canvas.focus();
+          setTimeout(syncCanvasSize, 120);
+        });
+      }
+
+      document.addEventListener("fullscreenchange", updateFullscreenUI);
+      document.addEventListener("webkitfullscreenchange", updateFullscreenUI);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) setTimeout(syncCanvasSize, 80);
+      });
+
+      const buildUrl = "Build";
+      const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      const config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#if MEMORY_FILENAME
+        memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        fullscreenElementID: "unity-fullscreen-container",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: unityShowBanner,
+      };
+
+      const script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          if (progress < 1) {
+            loadingContainer.style.display = "flex";
+            progressBarFull.style.width = Math.round(progress * 100) + "%";
+          } else {
+            loadingContainer.style.display = "none";
+          }
+        }).then((unityInstance) => {
+          unityInstanceRef = unityInstance;
+          syncCanvasSize();
+          fullscreenBtn.onclick = async () => {
+            try {
+              if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) await document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+              } else if (container.requestFullscreen) {
+                await container.requestFullscreen();
+              } else if (container.webkitRequestFullscreen) {
+                container.webkitRequestFullscreen();
+              } else if (unityInstanceRef) {
+                unityInstanceRef.SetFullscreen(1);
+              }
+            } catch (e) {
+              console.warn("Fullscreen toggle failed:", e);
+            }
+          };
+        }).catch((message) => {
+          unityShowBanner(String(message), "error");
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

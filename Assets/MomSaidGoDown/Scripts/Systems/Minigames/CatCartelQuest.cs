@@ -163,6 +163,9 @@ namespace MomGame
 
             Vector2 crossPos = Vector2.zero;
             Vector2 lastMouse = GameInput.MousePosition;
+            UIManager.ForceFreeCursor = true;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
             float deadeyeDur = 5.4f;
             float elapsed = 0f;
             int markedCount = 0;
@@ -235,6 +238,7 @@ namespace MomGame
             }
 
             // ---- 4. EXECUTION PAYOFF! Camera shows YOU physically turning & throwing 3D Shawarma at each X-marked cat!
+            UIManager.ForceFreeCursor = false;
             Time.timeScale = 1.0f;
             crossRt.gameObject.SetActive(false);
             barBg.gameObject.SetActive(false);

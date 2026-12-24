@@ -82,12 +82,12 @@ namespace MomGame
                 case "interact": return pad ? "[X]" : "[E]";
                 case "jump": return pad ? "[A]" : "[Space]";
                 case "run": return pad ? "[RT]" : "[Shift]";
-                case "cancel": return pad ? "[B]" : "[Esc]";
+                case "cancel": return pad ? "[B]" : "[P/Esc]";
                 case "confirm": return pad ? "[A]" : "[Enter]";
                 case "special": return pad ? "[RB]" : "[F]";
                 case "guard": return pad ? "[LB]" : "[Q]";
                 case "bag": return pad ? "[Select]" : "[Tab]";
-                case "pause": return pad ? "[Start]" : "[Esc]";
+                case "pause": return pad ? "[Start]" : "[P/Esc]";
                 case "answer": return pad ? "[Y]" : "[Q]";
                 default: return pad ? "[A]" : "[E]";
             }
@@ -306,7 +306,7 @@ namespace MomGame
                 case KeyId.Advance:
                     return (k != null && (k.spaceKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame)) || (g != null && g.buttonSouth.wasPressedThisFrame);
                 case KeyId.Cancel:
-                    return (k != null && k.escapeKey.wasPressedThisFrame) || (g != null && g.buttonEast.wasPressedThisFrame);
+                    return (k != null && (k.escapeKey.wasPressedThisFrame || k.backspaceKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame)) || (g != null && g.buttonEast.wasPressedThisFrame);
                 case KeyId.LeftBumper:
                     return (k != null && k.qKey.wasPressedThisFrame) || (g != null && g.leftShoulder.wasPressedThisFrame);
                 case KeyId.RightBumper:
@@ -325,7 +325,7 @@ namespace MomGame
                 case KeyId.Pause: return Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P);
                 case KeyId.Inventory: return Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.I);
                 case KeyId.Advance: return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return);
-                case KeyId.Cancel: return Input.GetKeyDown(KeyCode.Escape);
+                case KeyId.Cancel: return Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(KeyCode.P);
                 case KeyId.LeftBumper: return Input.GetKeyDown(KeyCode.Q);
                 case KeyId.RightBumper: return Input.GetKeyDown(KeyCode.F);
                 case KeyId.LightAttack: return Input.GetKeyDown(KeyCode.J);

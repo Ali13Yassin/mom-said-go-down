@@ -29,6 +29,7 @@ namespace MomGame.EditorTools
         const string PrefabsDir = Root + "/Prefabs";
         public const string PlayerPath = "Builds/Windows/MomSaidGoDown.exe";
         public const string LinuxPlayerPath = "Builds/Linux/MomSaidGoDown.x86_64";
+        public const string WebGLPlayerPath = "Builds/WebGL";
 
         [MenuItem("Mom Said Go Down/1. Build Everything (content, audio, prefabs, scenes)", priority = 1)]
         public static void BuildAll()
@@ -105,6 +106,22 @@ namespace MomGame.EditorTools
             return report.summary.result == BuildResult.Succeeded;
         }
 
+        [MenuItem("Mom Said Go Down/4. Build WebGL Player", priority = 4)]
+        public static bool BuildWebGL()
+        {
+            PlayerSettings.WebGL.decompressionFallback = true;
+            var opts = new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = WebGLPlayerPath,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(opts);
+            Debug.Log("[Builder] WebGL build: " + report.summary.result + " errors=" + report.summary.totalErrors + " size=" + report.summary.totalSize);
+            return report.summary.result == BuildResult.Succeeded;
+        }
+
         [MenuItem("Mom Said Go Down/Open Main Menu Scene", priority = 20)]
         public static void OpenMenu() => EditorSceneManager.OpenScene(ScenesDir + "/MainMenu.unity");
 
@@ -131,6 +148,12 @@ namespace MomGame.EditorTools
         public static void BatchBuildPlayerOnly()
         {
             try { EditorApplication.Exit(BuildPlayer() ? 0 : 2); }
+            catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        public static void BatchBuildWebGL()
+        {
+            try { EditorApplication.Exit(BuildWebGL() ? 0 : 2); }
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 

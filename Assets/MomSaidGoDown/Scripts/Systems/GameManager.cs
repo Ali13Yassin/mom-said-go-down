@@ -55,7 +55,9 @@ namespace MomGame
             var s = SaveManager.Settings;
             AudioListener.volume = s.master;
             if (s.quality >= 0 && s.quality < QualitySettings.names.Length) QualitySettings.SetQualityLevel(s.quality, true);
+#if !UNITY_WEBGL
             if (!Application.isEditor) Screen.fullScreen = s.fullscreen;
+#endif
             AudioManager.RefreshVolumes();
         }
 
