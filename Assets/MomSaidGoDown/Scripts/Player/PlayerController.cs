@@ -40,6 +40,18 @@ namespace MomGame
         {
             Instance = this;
             _cc = GetComponent<CharacterController>();
+            // Always ensure the player wears the updated HeroJacket look matching player.png (even on older baked prefabs)
+            var oldBody = transform.Find("Body");
+            if (oldBody != null && oldBody.Find("Hips/Torso/ScarabPendant") == null)
+            {
+                Destroy(oldBody.gameObject);
+                var newBody = CharacterBuilder.Build("Body", CharacterBuilder.PlayerStyle());
+                newBody.transform.SetParent(transform, false);
+                WorldKit.SetLayerRecursive(newBody, gameObject.layer);
+                rig = newBody.GetComponent<CharacterRig>();
+                var cv = GetComponent<CarryVisual>();
+                if (cv != null) cv.rig = rig;
+            }
             if (rig == null) rig = GetComponentInChildren<CharacterRig>();
         }
 

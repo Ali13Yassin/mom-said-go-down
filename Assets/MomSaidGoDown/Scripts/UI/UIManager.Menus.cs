@@ -240,7 +240,7 @@ namespace MomGame
                 () => HoudaFightMiniGame.Launch(() => Toast("فزت على حودة السايس!", UIKit.Green)),
                 "DbgHouda");
 
-            Add("مشوار إسكندرية في ٦٠ ثانية (3D Runner)", Pal.H("#00838F"),
+            Add("إسكندرية: رقص عريس الجنة!", Pal.H("#00838F"),
                 () =>
                 {
                     var sd = FindFirstObjectByType<SandboxDirector>();

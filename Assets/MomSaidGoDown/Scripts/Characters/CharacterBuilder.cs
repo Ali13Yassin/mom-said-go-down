@@ -95,16 +95,32 @@ namespace MomGame
             WorldKit.Capsule(torso, "Body", new Vector3(0, 0.32f, 0), new Vector3(bw, 0.36f, 0.36f * Mathf.Lerp(1f, st.belly, 0.7f)), shirt);
             if (isHero)
             {
-                // Open red bomber jacket revealing blue plaid flannel lapels + white tee + gold scarab pendant!
+                // Open red bomber jacket revealing blue plaid flannel lapels + white tee + gold scarab pendant (matching player.png!)
                 var whiteTee = M(Pal.H("#F4F4EE"), 0.15f);
-                var plaidBlue = M(Pal.H("#1C3B6E"), 0.15f);
-                var goldCharm = MaterialLibrary.Emissive(UIKit.Gold, 1.3f);
-                WorldKit.Box(torso, "WhiteTee", new Vector3(0, 0.32f, 0.16f), new Vector3(0.20f, 0.52f, 0.06f), whiteTee, false);
-                WorldKit.Box(torso, "PlaidL", new Vector3(-0.12f, 0.32f, 0.165f), new Vector3(0.075f, 0.53f, 0.065f), plaidBlue, false);
-                WorldKit.Box(torso, "PlaidR", new Vector3(0.12f, 0.32f, 0.165f), new Vector3(0.075f, 0.53f, 0.065f), plaidBlue, false);
-                WorldKit.Box(torso, "JacketHem", new Vector3(0, 0.04f, 0), new Vector3(bw * 1.02f, 0.06f, 0.37f), M(Pal.H("#263238"), 0.2f), false);
-                WorldKit.Box(torso, "PendantCord", new Vector3(0, 0.52f, 0.195f), new Vector3(0.025f, 0.14f, 0.015f), M(Pal.H("#2A1B12")), false);
-                WorldKit.Sphere(torso, "ScarabPendant", new Vector3(0, 0.43f, 0.20f), new Vector3(0.085f, 0.105f, 0.035f), goldCharm);
+                var plaidDark = M(Pal.H("#16305A"), 0.15f);
+                var plaidMid = M(Pal.H("#2E66A6"), 0.18f);
+                var ribDark = M(Pal.H("#263238"), 0.2f);
+                var goldCharm = MaterialLibrary.Emissive(UIKit.Gold, 1.4f);
+
+                // White crew-neck t-shirt visible through open front
+                WorldKit.Box(torso, "WhiteTee", new Vector3(0, 0.30f, 0.165f), new Vector3(0.20f, 0.56f, 0.06f), whiteTee, false);
+
+                // Blue plaid flannel inner flaps + horizontal check stripes
+                foreach (int sx in new[] { -1, 1 })
+                {
+                    float fx = sx * 0.115f;
+                    WorldKit.Box(torso, sx < 0 ? "PlaidL" : "PlaidR", new Vector3(fx, 0.30f, 0.172f), new Vector3(0.085f, 0.56f, 0.065f), plaidDark, false);
+                    for (int row = 0; row < 3; row++)
+                        WorldKit.Box(torso, "PlaidStripe", new Vector3(fx, 0.14f + row * 0.16f, 0.207f), new Vector3(0.086f, 0.045f, 0.012f), plaidMid, false);
+                }
+
+                // Jacket collar, ribbed waist hem & front side lapels
+                WorldKit.Cyl(torso, "JacketCollar", new Vector3(0, 0.61f, 0), 0.21f, 0.075f, ribDark);
+                WorldKit.Box(torso, "JacketHem", new Vector3(0, 0.04f, 0), new Vector3(bw * 1.04f, 0.075f, 0.38f), ribDark, false);
+
+                // Gold scarab pendant on black cord
+                WorldKit.Box(torso, "PendantCord", new Vector3(0, 0.52f, 0.198f), new Vector3(0.025f, 0.16f, 0.015f), M(Pal.H("#2A1B12")), false);
+                WorldKit.Sphere(torso, "ScarabPendant", new Vector3(0, 0.42f, 0.21f), new Vector3(0.095f, 0.115f, 0.04f), goldCharm);
             }
             if (longRobe)
             {
